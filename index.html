@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Madina Kirana</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#16a34a" />
+
+</head>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js");
+  }
+</script>
+
+
+
+<body class="bg-gray-100">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+/* ------------------ APP ------------------ */
+function App() {
+  const [page, setPage] = useState("welcome");
+  const [cart, setCart] = useState({});
+
+  if (page === "welcome") return <Welcome onStart={() => setPage("login")} />;
+  if (page === "login") return <Login setPage={setPage} />;
+
+  return (
+    <>
+      {page === "shop" && <Header title="Madina Kirana" onBack={() => setPage("welcome")} />}
+      {page === "cart" && <Header title="Checkout" onBack={() => setPage("shop")} />}
+
+      {page === "shop" && <Shop setPage={setPage} cart={cart} setCart={setCart} />}
+      {page === "cart" && <Cart cart={cart} />}
+    </>
+  );
+}
+
+/* ------------------ HEADER ------------------ */
+function Header({ title, onBack }) {
+  return (
+    <div className="flex items-center gap-3 p-4 bg-white shadow sticky top-0 z-10">
+      <button onClick={onBack} className="text-xl">←</button>
+      <h1 className="text-lg font-bold">{title}</h1>
+    </div>
+  );
+}
+
+/* ------------------ WELCOME ------------------ */
+function Welcome({ onStart }) {
+  return (
+    <div className="h-screen w-screen bg-green-700 flex flex-col items-center justify-center text-white px-6">
+      <h1 className="text-4xl font-extrabold mb-4">Madina Kirana</h1>
+      <p className="text-green-100 text-center mb-10 max-w-md">
+        Daily groceries & spices delivered with care
+      </p>
+      <button
+        onClick={onStart}
+        className="bg-white text-green-700 px-10 py-4 rounded-2xl font-bold text-lg shadow"
+      >
+        Start Shopping
+      </button>
+    </div>
+  );
+}
+
+/* ------------------ LOGIN ------------------ */
+function Login({ setPage }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+
+  return (
+    <>
+      <Header title="Login" onBack={() => setPage("welcome")} />
+      <div className="p-4">
+        <input className="w-full border p-3 rounded-xl mb-3"
+          placeholder="Full Name" onChange={e => setName(e.target.value)} />
+
+        <input className="w-full border p-3 rounded-xl mb-3"
+          placeholder="Mobile Number" onChange={e => setPhone(e.target.value)} />
+
+        <textarea className="w-full border p-3 rounded-xl mb-4"
+          placeholder="Full Address" onChange={e => setAddress(e.target.value)} />
+
+        <button
+          className="w-full bg-green-600 text-white py-3 rounded-xl font-bold"
+          onClick={() => {
+            if (!name || !phone || !address) return alert("Fill all details");
+            localStorage.setItem("user", JSON.stringify({ name, phone, address }));
+            setPage("shop");
+          }}>
+          Continue
+        </button>
+      </div>
+    </>
+  );
+}
+
+/* ------------------ SHOP ------------------ */
+function Shop({ setPage, cart, setCart }) {
+
+  const kgOptions = [0.5, 1, 2, 5];
+
+  /* -------- STAPLES -------- */
+  const staples = [
+  { 
+    name: "Rice (Sona Masoori)", 
+    img: "https://th.bing.com/th/id/OIP.wvifsaX-gDffSJPy_ALSeAHaHa?w=189&h=189&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" 
+  },
+  { 
+    name: "Rice (Basmati)", 
+    img: "https://th.bing.com/th?id=OPAC.nlkGlfXB%2f2B3Sw474C474&w=220&h=210&c=17&o=5&dpr=1.3&pid=21.1" 
+  },
+  { 
+    name: "Wheat Atta", 
+    img: "https://th.bing.com/th/id/OPAC.sJKKijinQvBIjg474C474?w=220&h=210&c=17&o=5&dpr=1.3&pid=21.1" 
+  },
+  { 
+    name: "Maida", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/1/15/Maida_flour.jpg" 
+  },
+  { 
+    name: "Rava (Sooji)", 
+    img: "https://th.bing.com/th/id/R.bb088950abe4631240c2e5f5a577a7a0?rik=cEbVPiVX4uTD0A&riu=http%3a%2f%2fwww.yabibo.com%2fwp-content%2fuploads%2f2015%2f03%2fRava_Sooji.jpg&ehk=UA4EfQxutuOxugcy94WjC9UsvQfsSgpCVXfciIvQ6MQ%3d&risl=&pid=ImgRaw&r=0" 
+  },
+  { 
+    name: "Toor Dal", 
+    img: "https://th.bing.com/th/id/OIP.98U8V7ECKo6CRE7UzTVPQAHaE8?w=215&h=150&c=6&o=7&dpr=1.3&pid=1.7&rm=3" 
+  },
+  { 
+    name: "Moong Dal", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/4/42/Moong_dal.jpg" 
+  },
+  { 
+    name: "Masoor Dal", 
+    img: "https://th.bing.com/th/id/OIP.-FCqUtXHREwFmzZR1xiyKwAAAA?w=271&h=203&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" 
+  },
+  { 
+    name: "Chana Dal", 
+    img: "https://th.bing.com/th/id/OIP.9JL70URqDKYAR4K4WHUH_wHaE7?w=260&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" 
+  },
+  { 
+    name: "Sugar", 
+    img: "https://th.bing.com/th/id/OIP.uSvY0w0vyCerzxMKspBxyQHaFj?w=226&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" 
+  },
+  { 
+    name: "Jaggery (Gud)", 
+    img: "https://th.bing.com/th/id/OIP.jNDxUNBWDZCknDRJjOXe8QHaE9?w=267&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" 
+  },
+  { 
+    name: "Salt", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Table_salt.jpg" 
+  },
+  { 
+    name: "Cooking Oil", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Cooking_oil.jpg" 
+  },
+  { 
+    name: "Ghee", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/7/7b/Ghee.jpg" 
+  }
+];
+
+const masala = [
+  { 
+    name: "Turmeric Powder", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/4/4f/Turmeric_powder.jpg" 
+  },
+  { 
+    name: "Red Chilli Powder", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/8/8b/Red_chili_powder.jpg" 
+  },
+  { 
+    name: "Coriander Powder", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/2/26/Coriander_powder.jpg" 
+  },
+  { 
+    name: "Garam Masala", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Garam_masala.jpg" 
+  },
+  { 
+    name: "Sambar Powder", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Garam_masala.jpg" 
+  },
+  { 
+    name: "Rasam Powder", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Rasam_powder.jpg/220px-Rasam_powder.jpg" 
+  },
+  { 
+    name: "Cumin Seeds (Jeera)", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/6/6e/Cumin_seeds.jpg" 
+  },
+  { 
+    name: "Mustard Seeds", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/4/4e/Mustard_seeds.jpg" 
+  },
+  { 
+    name: "Pepper", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/8/8c/Peppercorns.jpg" 
+  },
+  { 
+    name: "Asafoetida (Hing)", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/3/3c/Asafoetida.jpg" 
+  },
+  { 
+    name: "Chicken Masala", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Garam_masala.jpg" 
+  },
+  { 
+    name: "Mutton Masala", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Garam_masala.jpg" 
+  },
+  { 
+    name: "Meat Masala", 
+    img: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Garam_masala.jpg" 
+  }
+];
+
+
+  const add = n => setCart({ ...cart, [n]: (cart[n] || 0) + 1 });
+  const remove = n => {
+    const c = { ...cart };
+    c[n] > 1 ? c[n]-- : delete c[n];
+    setCart(c);
+  };
+
+  return (
+    <div className="pb-28">
+
+      <Section title="Staples / Daily Groceries" items={staples} cart={cart}
+        setCart={setCart} kgOptions={kgOptions} isKg />
+
+      <Section title="Masala & Spices" items={masala} cart={cart}
+        add={add} remove={remove} />
+
+      {Object.keys(cart).length > 0 && (
+        <div
+          onClick={() => setPage("cart")}
+          className="fixed bottom-4 left-4 right-4 bg-green-600 text-white py-4 rounded-2xl text-center font-bold">
+          View Cart
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------ SECTION ------------------ */
+function Section({ title, items, cart, setCart, kgOptions, isKg, add, remove }) {
+  return (
+    <div className="mb-6">
+      <h2 className="px-4 py-2 font-bold text-lg bg-gray-200">{title}</h2>
+      <div className="grid grid-cols-2 gap-3 px-3">
+        {items.map(i => (
+          <div key={i.name} className="bg-white p-3 rounded-2xl shadow">
+            <img
+              src={i.img}
+              onError={e => e.target.src = "https://via.placeholder.com/300?text=No+Image"}
+              className="h-24 w-full object-cover rounded-xl mb-2"
+            />
+            <h4 className="text-sm font-medium">{i.name}</h4>
+
+            {isKg ? (
+              <select
+                className="mt-2 w-full border rounded-xl p-2"
+                value={cart[i.name] || ""}
+                onChange={e => {
+                  const v = e.target.value;
+                  if (v) setCart({ ...cart, [i.name]: v });
+                  else {
+                    const c = { ...cart };
+                    delete c[i.name];
+                    setCart(c);
+                  }
+                }}>
+                <option value="">Select KG</option>
+                {kgOptions.map(k => <option key={k} value={k}>{k} kg</option>)}
+              </select>
+            ) : (
+              !cart[i.name] ? (
+                <button onClick={() => add(i.name)}
+                  className="mt-2 w-full bg-green-100 text-green-700 py-2 rounded-xl">
+                  Add
+                </button>
+              ) : (
+                <div className="mt-2 flex justify-between bg-green-50 rounded-xl px-3 py-1">
+                  <button onClick={() => remove(i.name)}>−</button>
+                  <span>{cart[i.name]}</span>
+                  <button onClick={() => add(i.name)}>+</button>
+                </div>
+              )
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------ CART ------------------ */
+function Cart({ cart }) {
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  let msg = "🛒 New Order - Madina Kirana\n\n";
+  Object.keys(cart).forEach(i => msg += `${i} - ${cart[i]}\n`);
+  msg += `\n${user.name}\n${user.phone}\n${user.address}`;
+
+  return (
+    <div className="p-4 pb-24">
+      {Object.keys(cart).map(i => (
+        <div key={i} className="flex justify-between bg-white p-3 mb-2 rounded-xl">
+          <span>{i}</span>
+          <b>{cart[i]}</b>
+        </div>
+      ))}
+
+      <button
+        onClick={() =>
+          window.open(`https://wa.me/9182094139?text=${encodeURIComponent(msg)}`, "_blank")
+        }
+        className="fixed bottom-4 left-4 right-4 bg-green-600 text-white py-4 rounded-2xl font-bold">
+        Place Order on WhatsApp
+      </button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
